@@ -1,0 +1,32 @@
+{
+  "name": "servicehub",
+  "version": "1.0.0",
+  "description": "ServiceHub - Find. Connect. Book. Local services marketplace for Nagpur",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/config/seed.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-ejs-layouts": "^2.5.1",
+    "express-flash": "^0.0.2",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.4",
+    "morgan": "^1.12.1"
+  }
+}

@@ -1,0 +1,70 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Provider</p>
+          <h1>Booking requests</h1>
+          <p class="muted">Accept, reject and progress bookings from customers.</p>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <a href="/provider/bookings" class="filter-tab <%= !selectedStatus ? 'is-active' : '' %>">All</a>
+        <% Object.keys(statusLabels).forEach(function (s) { %>
+          <a href="/provider/bookings?status=<%= s %>" class="filter-tab <%= selectedStatus === s ? 'is-active' : '' %>"><%= statusLabels[s] %></a>
+        <% }); %>
+      </div>
+
+      <% if (bookings.length) { %>
+        <div class="booking-list">
+          <% bookings.forEach(function (b) { %>
+            <article class="card booking-item">
+              <div class="booking-item__head">
+                <div>
+                  <p class="eyebrow"><%= b.category ? b.category.name : 'Service' %></p>
+                  <h3><a href="/bookings/<%= b._id %>"><%= b.service ? b.service.title : 'Service' %></a></h3>
+                  <p class="muted"><%= b.customer ? b.customer.name : 'Customer' %> · <%= b.locality %></p>
+                  <% if (b.customer && b.customer.phone) { %>
+                    <p class="muted"><%- include('../partials/icon', { name: 'phone' }) %> <%= b.customer.phone %></p>
+                  <% } %>
+                </div>
+                <%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %>
+              </div>
+
+              <div class="booking-item__meta">
+                <span><%- include('../partials/icon', { name: 'calendar' }) %> <%= helpers.formatDate(b.scheduledDate) %></span>
+                <span><%- include('../partials/icon', { name: 'clock' }) %> <%= helpers.formatTime(b.timeSlot.start) %> – <%= helpers.formatTime(b.timeSlot.end) %></span>
+                <span><%- include('../partials/icon', { name: 'rupee' }) %> <%= formatINR(b.priceAtBooking) %></span>
+              </div>
+
+              <div class="booking-item__actions">
+                <a class="btn btn-ghost btn-sm" href="/bookings/<%= b._id %>">View details</a>
+                <% if (b.allowedNext && b.allowedNext.length) { %>
+                  <% b.allowedNext.forEach(function (next) { %>
+                    <form action="/provider/bookings/<%= b._id %>/status" method="POST" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="status" value="<%= next %>" />
+                      <button class="btn btn-sm <%= (next === 'rejected' || next === 'cancelled') ? 'btn-danger' : (next === 'accepted' || next === 'completed' || next === 'in_progress' ? 'btn-primary' : 'btn-outline') %>" type="submit">
+                        <%- include('../partials/icon', { name: next === 'rejected' || next === 'cancelled' ? 'x' : (next === 'accepted' ? 'check' : 'arrow-right') }) %>
+                        <%= statusLabels[next] %>
+                      </button>
+                    </form>
+                  <% }); %>
+                <% } %>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <%- include('../partials/icon', { name: 'calendar' }) %>
+          <h3>No bookings<%= selectedStatus ? ' with this status' : '' %></h3>
+          <p>When customers book your services, requests will show up here.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>

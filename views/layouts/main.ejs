@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= (typeof title !== 'undefined' && title) ? title + ' · ServiceHub' : 'ServiceHub — Find. Connect. Book.' %></title>
+  <meta name="description" content="ServiceHub is Nagpur's local services marketplace — discover, compare and book trusted electricians, plumbers, cleaners, mechanics and more." />
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="<%= (typeof pageClass !== 'undefined' && pageClass) ? pageClass : '' %>">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <%- include('../partials/navbar') %>
+  <div class="flash-wrap container">
+    <%- include('../partials/alerts') %>
+  </div>
+  <main id="main">
+    <%- body %>
+  </main>
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>

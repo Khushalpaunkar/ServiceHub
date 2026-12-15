@@ -1,0 +1,60 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Customer</p>
+          <h1>My bookings</h1>
+          <p class="muted">Track requests and manage your service history.</p>
+        </div>
+        <a href="/services" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'plus' }) %> New booking</a>
+      </div>
+
+      <div class="filter-tabs">
+        <a href="/customer/bookings" class="filter-tab <%= !selectedStatus ? 'is-active' : '' %>">All</a>
+        <% Object.keys(statusLabels).forEach(function (s) { %>
+          <a href="/customer/bookings?status=<%= s %>" class="filter-tab <%= selectedStatus === s ? 'is-active' : '' %>"><%= statusLabels[s] %></a>
+        <% }); %>
+      </div>
+
+      <% if (bookings.length) { %>
+        <div class="booking-list">
+          <% bookings.forEach(function (b) { %>
+            <article class="card booking-item">
+              <div class="booking-item__head">
+                <div>
+                  <p class="eyebrow"><%= b.category ? b.category.name : 'Service' %></p>
+                  <h3><a href="/bookings/<%= b._id %>"><%= b.service ? b.service.title : 'Service' %></a></h3>
+                  <p class="muted">with <%= b.provider && b.provider.user ? b.provider.user.name : 'Provider' %> · <%= b.locality %></p>
+                </div>
+                <%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %>
+              </div>
+
+              <div class="booking-item__meta">
+                <span><%- include('../partials/icon', { name: 'calendar' }) %> <%= helpers.formatDate(b.scheduledDate) %></span>
+                <span><%- include('../partials/icon', { name: 'clock' }) %> <%= helpers.formatTime(b.timeSlot.start) %> – <%= helpers.formatTime(b.timeSlot.end) %></span>
+                <span><%- include('../partials/icon', { name: 'rupee' }) %> <%= formatINR(b.priceAtBooking) %></span>
+              </div>
+
+              <div class="booking-item__actions">
+                <% if (b.status === 'completed' && !reviewedIds.has(String(b._id))) { %>
+                  <a class="btn btn-accent btn-sm" href="/bookings/<%= b._id %>">Leave review</a>
+                <% } %>
+                <a class="btn btn-outline btn-sm" href="/bookings/<%= b._id %>">Manage</a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <%- include('../partials/icon', { name: 'calendar' }) %>
+          <h3>Nothing here yet</h3>
+          <p>You have no bookings<%= selectedStatus ? ' with this status' : '' %>.</p>
+          <a href="/services" class="btn btn-primary btn-sm">Find a service</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>

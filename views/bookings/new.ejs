@@ -1,0 +1,94 @@
+<section class="section section--band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/services">Services</a>
+      <span>/</span>
+      <a href="/services/<%= service._id %>"><%= service.title %></a>
+      <span>/</span>
+      <span>Request booking</span>
+    </nav>
+
+    <div class="book-layout">
+      <div class="card book-form-card">
+        <p class="eyebrow">Booking request</p>
+        <h1>Request <%= service.title %></h1>
+        <p class="muted">Provider confirms availability before the job is scheduled.</p>
+
+        <form action="/bookings" method="POST" class="form" data-booking-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="serviceId" value="<%= service._id %>" />
+
+          <div class="field-row">
+            <div class="field">
+              <label for="scheduledDate">Preferred date</label>
+              <input type="date" id="scheduledDate" name="scheduledDate" min="<%= minDate %>" value="<%= form.scheduledDate || minDate %>" required />
+            </div>
+            <div class="field">
+              <label for="locality">Locality</label>
+              <select id="locality" name="locality" required>
+                <option value="">Select locality</option>
+                <% localities.forEach(function (loc) { %>
+                  <option value="<%= loc %>" <%= form.locality === loc ? 'selected' : (currentUser.locality === loc ? 'selected' : '') %>><%= loc %></option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="startTime">Start time</label>
+              <input type="time" id="startTime" name="startTime" value="<%= form.startTime || '10:00' %>" required data-start-time />
+            </div>
+            <div class="field">
+              <label for="endTime">End time</label>
+              <input type="time" id="endTime" name="endTime" value="<%= form.endTime || '11:00' %>" required data-end-time />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">Service address</label>
+            <textarea id="address" name="address" rows="2" placeholder="Flat / house, street, landmark" required><%= form.address || '' %></textarea>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes for the provider <span class="muted">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Describe the issue or any special instructions"><%= form.notes || '' %></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Send booking request</button>
+        </form>
+      </div>
+
+      <aside class="detail-side">
+        <div class="card booking-box">
+          <p class="booking-box__label">Your booking</p>
+          <div class="sum-row">
+            <span>Service</span>
+            <strong><%= service.title %></strong>
+          </div>
+          <div class="sum-row">
+            <span>Provider</span>
+            <strong><%= service.provider.businessName %></strong>
+          </div>
+          <div class="sum-row">
+            <span>Locality</span>
+            <strong><%= service.provider.locality %></strong>
+          </div>
+          <div class="sum-row">
+            <span>Duration</span>
+            <strong data-duration-label><%= service.durationMinutes %> min</strong>
+          </div>
+          <hr />
+          <div class="sum-row sum-row--total">
+            <span>Estimated price</span>
+            <strong><%= formatINR(service.price) %></strong>
+          </div>
+          <p class="booking-box__note">
+            <%- include('../partials/icon', { name: 'info' }) %>
+            Final price may vary based on the work required. You pay the provider directly after service.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<article class="card provider-card">
+  <div class="provider-card__top">
+    <span class="avatar avatar--lg"><%= provider.businessName.charAt(0).toUpperCase() %></span>
+    <div class="provider-card__id">
+      <h3><a href="/providers/<%= provider._id %>"><%= provider.businessName %></a></h3>
+      <% if (provider.user) { %>
+        <p class="muted"><%= provider.user.name %></p>
+      <% } %>
+    </div>
+    <span class="rating-pill">
+      <%- include('icon', { name: 'star' }) %>
+      <%= provider.reviewCount > 0 ? provider.ratingAvg.toFixed(1) : 'New' %>
+    </span>
+  </div>
+
+  <p class="provider-card__loc">
+    <%- include('icon', { name: 'location' }) %>
+    <%= provider.locality %> &middot; <%= provider.experienceYears %> yrs exp
+  </p>
+
+  <% if (provider.categories && provider.categories.length) { %>
+    <div class="chips">
+      <% provider.categories.slice(0, 3).forEach(function (cat) { %>
+        <span class="chip"><%= cat.name %></span>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <div class="provider-card__foot">
+    <span class="muted"><%= provider.reviewCount %> review<%= provider.reviewCount === 1 ? '' : 's' %></span>
+    <a href="/providers/<%= provider._id %>" class="btn btn-outline btn-sm">View profile</a>
+  </div>
+</article>

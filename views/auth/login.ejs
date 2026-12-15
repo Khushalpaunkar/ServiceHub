@@ -1,0 +1,41 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-card__head">
+      <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'logout' }) %></span>
+      <h1>Welcome back</h1>
+      <p>Log in to manage your bookings on ServiceHub.</p>
+    </div>
+
+    <form action="/auth/login" method="POST" class="form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="redirect" value="<%= redirectTo %>" />
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="<%= form.email || '' %>" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <p class="auth-switch">
+      New to ServiceHub?
+      <a href="/auth/register">Create an account</a>
+    </p>
+  </div>
+
+  <div class="auth-aside">
+    <h2>Reliable help, just around the corner.</h2>
+    <ul class="checklist">
+      <li><%- include('../partials/icon', { name: 'check' }) %> Trusted local professionals across Nagpur</li>
+      <li><%- include('../partials/icon', { name: 'check' }) %> Transparent pricing in INR</li>
+      <li><%- include('../partials/icon', { name: 'check' }) %> Book and track your requests easily</li>
+      <li><%- include('../partials/icon', { name: 'check' }) %> Leave reviews after completed jobs</li>
+    </ul>
+  </div>
+</section>

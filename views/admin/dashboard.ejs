@@ -1,0 +1,90 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1>Platform overview</h1>
+          <p class="muted">Monitor users, providers, services and bookings.</p>
+        </div>
+      </div>
+
+      <div class="stat-grid stat-grid--compact">
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'users' }) %></span>
+          <span class="stat-card__value"><%= stats.totalUsers %></span>
+          <span class="stat-card__label">Total users</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'briefcase' }) %></span>
+          <span class="stat-card__value"><%= stats.totalProviders %></span>
+          <span class="stat-card__label">Providers</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'alert' }) %></span>
+          <span class="stat-card__value"><%= stats.pendingProviders %></span>
+          <span class="stat-card__label">Pending approvals</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+          <span class="stat-card__value"><%= stats.totalBookings %></span>
+          <span class="stat-card__label">Bookings</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'tag' }) %></span>
+          <span class="stat-card__value"><%= stats.totalCategories %></span>
+          <span class="stat-card__label">Categories</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'star' }) %></span>
+          <span class="stat-card__value"><%= stats.avgRating || '—' %></span>
+          <span class="stat-card__label">Avg rating</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section__head">
+          <h2 class="h-sub">Bookings by status</h2>
+          <a class="link-arrow" href="/admin/bookings">All bookings <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+        </div>
+        <div class="status-grid">
+          <% Object.keys(statusLabels).forEach(function (s) { %>
+            <a class="status-tile status-<%= s %>" href="/admin/bookings?status=<%= s %>">
+              <span class="status-tile__value"><%= stats.statusCounts[s] || 0 %></span>
+              <span class="status-tile__label"><%= statusLabels[s] %></span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section__head">
+          <h2 class="h-sub">Recent bookings</h2>
+        </div>
+        <% if (stats.recentBookings.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Customer</th><th>Provider</th><th>Service</th><th>Date</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <% stats.recentBookings.forEach(function (b) { %>
+                  <tr>
+                    <td data-label="Customer"><strong><%= b.customer ? b.customer.name : '—' %></strong></td>
+                    <td data-label="Provider"><%= b.provider && b.provider.user ? b.provider.user.name : '—' %></td>
+                    <td data-label="Service"><%= b.service ? b.service.title : '—' %></td>
+                    <td data-label="Date"><%= helpers.formatDate(b.scheduledDate) %></td>
+                    <td data-label="Status"><%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %></td>
+                    <td data-label="Action"><a class="btn btn-ghost btn-sm" href="/bookings/<%= b._id %>">View</a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No bookings yet. Run <code>npm run seed</code> to load demo data.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,126 @@
+<section class="section section--band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/providers">Providers</a>
+      <span>/</span>
+      <span><%= provider.businessName %></span>
+    </nav>
+
+    <div class="provider-hero card">
+      <span class="avatar avatar--xl"><%= provider.businessName.charAt(0).toUpperCase() %></span>
+      <div class="provider-hero__body">
+        <h1><%= provider.businessName %></h1>
+        <p class="provider-hero__owner"><%= provider.user.name %> &middot; <%- include('../partials/icon', { name: 'location' }) %> <%= provider.locality %></p>
+        <div class="provider-hero__meta">
+          <span class="rating-pill"><%- include('../partials/icon', { name: 'star' }) %> <%= provider.reviewCount > 0 ? provider.ratingAvg.toFixed(1) : 'New' %> <span class="muted">(<%= reviewCount %> reviews)</span></span>
+          <span class="chip"><%= provider.experienceYears %> yrs experience</span>
+          <% if (provider.isDemo) { %><span class="chip chip--demo">Sample provider</span><% } %>
+        </div>
+        <div class="chips">
+          <% provider.categories.forEach(function (cat) { %>
+            <a class="chip" href="/services?category=<%= cat.slug %>"><%= cat.name %></a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="card detail-card">
+          <h2 class="h-sub">About</h2>
+          <p class="detail-description"><%= provider.bio || 'This provider has not added a bio yet.' %></p>
+          <div class="detail-meta">
+            <span><%- include('../partials/icon', { name: 'location' }) %> <%= provider.locality %></span>
+            <% if (provider.user.phone) { %><span><%- include('../partials/icon', { name: 'phone' }) %> <%= provider.user.phone %></span><% } %>
+            <span><%- include('../partials/icon', { name: 'mail' }) %> <%= provider.user.email %></span>
+          </div>
+        </div>
+
+        <div class="card detail-card">
+          <div class="section__head">
+            <h2 class="h-sub">Services offered</h2>
+            <span class="muted"><%= services.length %> listed</span>
+          </div>
+          <% if (services.length) { %>
+            <div class="service-list">
+              <% services.forEach(function (svc) { %>
+                <div class="service-row">
+                  <div class="service-row__main">
+                    <p class="eyebrow"><%= svc.category ? svc.category.name : 'Service' %></p>
+                    <h3><a href="/services/<%= svc._id %>"><%= svc.title %></a></h3>
+                    <p class="muted"><%- include('../partials/icon', { name: 'clock' }) %> <%= svc.durationMinutes %> min</p>
+                  </div>
+                  <div class="service-row__side">
+                    <span class="price-tag"><%= formatINR(svc.price) %> <small>/ <%= svc.priceUnit %></small></span>
+                    <a class="btn btn-primary btn-sm" href="/bookings/new/<%= svc._id %>">Book</a>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="muted">No active services listed yet.</p>
+          <% } %>
+        </div>
+
+        <div class="card detail-card">
+          <div class="section__head">
+            <h2 class="h-sub">Reviews</h2>
+            <span class="muted"><%= reviewCount %> total</span>
+          </div>
+
+          <% if (reviewableBookings.length) { %>
+            <div class="callout">
+              <%- include('../partials/icon', { name: 'star' }) %>
+              <div>
+                <strong>You have completed bookings with this provider.</strong>
+                <p>Share your experience by leaving a review.</p>
+                <div class="callout__actions">
+                  <% reviewableBookings.forEach(function (b) { %>
+                    <a class="btn btn-outline btn-sm" href="/bookings/<%= b._id %>">Review booking #<%= String(b._id).slice(-6).toUpperCase() %></a>
+                  <% }); %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (reviews.length) { %>
+            <div class="review-list">
+              <% reviews.forEach(function (rev) { %>
+                <article class="review">
+                  <div class="review__head">
+                    <span class="avatar"><%= rev.customer && rev.customer.name ? rev.customer.name.charAt(0).toUpperCase() : 'U' %></span>
+                    <div>
+                      <strong><%= rev.customer ? rev.customer.name : 'Customer' %></strong>
+                      <span class="stars" title="<%= rev.rating %> out of 5"><%= helpers.starString(rev.rating) %></span>
+                    </div>
+                    <span class="muted review__date"><%= helpers.formatDate(rev.createdAt) %></span>
+                  </div>
+                  <% if (rev.comment) { %><p class="review__comment"><%= rev.comment %></p><% } %>
+                </article>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="muted">No reviews yet. Be the first to book and review.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <aside class="detail-side">
+        <div class="card booking-box">
+          <p class="booking-box__label">Book with <%= provider.businessName %></p>
+          <% if (services.length) { %>
+            <a href="/bookings/new/<%= services[0]._id %>" class="btn btn-primary btn-block">Request a booking</a>
+          <% } else { %>
+            <p class="muted">No services available to book right now.</p>
+          <% } %>
+          <p class="booking-box__note">
+            <%- include('../partials/icon', { name: 'shield' }) %>
+            Serving <%= provider.locality %> and nearby areas.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

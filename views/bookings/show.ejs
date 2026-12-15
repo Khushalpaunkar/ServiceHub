@@ -1,0 +1,151 @@
+﻿<section class="section section--band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/dashboard">Dashboard</a>
+      <span>/</span>
+      <span>Booking #<%= String(booking._id).slice(-6).toUpperCase() %></span>
+    </nav>
+
+    <div class="booking-header card">
+      <div>
+        <p class="eyebrow">Booking #<%= String(booking._id).slice(-6).toUpperCase() %></p>
+        <h1><%= booking.service ? booking.service.title : 'Service' %></h1>
+        <p class="muted">Requested <%= helpers.formatDateTime(booking.createdAt) %></p>
+      </div>
+      <%- include('../partials/statusBadge', { status: booking.status, statusLabels: statusLabels }) %>
+    </div>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="card detail-card">
+          <h2 class="h-sub">Details</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-item__label"><%- include('../partials/icon', { name: 'calendar' }) %> Scheduled</span>
+              <strong><%= helpers.formatDate(booking.scheduledDate) %></strong>
+              <span class="muted"><%= helpers.formatTime(booking.timeSlot.start) %> - <%= helpers.formatTime(booking.timeSlot.end) %></span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label"><%- include('../partials/icon', { name: 'location' }) %> Locality</span>
+              <strong><%= booking.locality %></strong>
+              <span class="muted"><%= booking.address %></span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label"><%- include('../partials/icon', { name: 'rupee' }) %> Price at booking</span>
+              <strong><%= formatINR(booking.priceAtBooking) %></strong>
+              <span class="muted"><%= booking.service ? booking.service.priceUnit : '' %></span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label"><%- include('../partials/icon', { name: 'tag' }) %> Category</span>
+              <strong><%= booking.category ? booking.category.name : '-' %></strong>
+            </div>
+          </div>
+
+          <% if (booking.notes) { %>
+            <h3 class="h-mini">Customer notes</h3>
+            <p><%= booking.notes %></p>
+          <% } %>
+          <% if (booking.cancellationReason) { %>
+            <h3 class="h-mini">Cancellation reason</h3>
+            <p><%= booking.cancellationReason %></p>
+          <% } %>
+        </div>
+
+        <div class="card detail-card">
+          <h2 class="h-sub">Status timeline</h2>
+          <ol class="timeline">
+            <% (booking.statusHistory || []).forEach(function (entry) { %>
+              <li class="timeline__item">
+                <span class="timeline__dot"></span>
+                <div>
+                  <strong><%= statusLabels[entry.status] || entry.status %></strong>
+                  <span class="muted"><%= helpers.formatDateTime(entry.at) %><%= entry.changedByRole ? ' Â· ' + entry.changedByRole : '' %></span>
+                  <% if (entry.note) { %><p class="muted"><%= entry.note %></p><% } %>
+                </div>
+              </li>
+            <% }); %>
+          </ol>
+        </div>
+
+        <% if (canReview) { %>
+          <div class="card detail-card">
+            <h2 class="h-sub">Leave a review</h2>
+            <form action="/bookings/<%= booking._id %>/review" method="POST" class="form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <div class="field">
+                <label for="rating">Rating</label>
+                <select id="rating" name="rating" required>
+                  <option value="5">5 â€” Excellent</option>
+                  <option value="4">4 â€” Very good</option>
+                  <option value="3">3 â€” Good</option>
+                  <option value="2">2 â€” Fair</option>
+                  <option value="1">1 â€” Poor</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="comment">Comment <span class="muted">(optional)</span></label>
+                <textarea id="comment" name="comment" rows="3" placeholder="How was the service?"></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit">Submit review</button>
+            </form>
+          </div>
+        <% } else if (existingReview) { %>
+          <div class="card detail-card">
+            <h2 class="h-sub">Your review</h2>
+            <div class="review">
+              <div class="review__head">
+                <span class="stars"><%= helpers.starString(existingReview.rating) %></span>
+                <span class="muted"><%= helpers.formatDate(existingReview.createdAt) %></span>
+              </div>
+              <% if (existingReview.comment) { %><p class="review__comment"><%= existingReview.comment %></p><% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <aside class="detail-side">
+        <div class="card booking-box">
+          <p class="booking-box__label">
+            <%= currentUser.role === 'customer' ? 'Provider' : 'Customer' %>
+          </p>
+
+          <% if (currentUser.role === 'customer') { %>
+            <div class="sum-row"><span>Business</span><strong><%= booking.provider.businessName %></strong></div>
+            <div class="sum-row"><span>Name</span><strong><%= booking.provider.user.name %></strong></div>
+            <% if (booking.provider.user.phone) { %>
+              <div class="sum-row"><span>Phone</span><strong><%= booking.provider.user.phone %></strong></div>
+            <% } %>
+            <a class="btn btn-outline btn-block btn-sm" href="/providers/<%= booking.provider._id %>">View provider</a>
+          <% } else { %>
+            <div class="sum-row"><span>Name</span><strong><%= booking.customer.name %></strong></div>
+            <div class="sum-row"><span>Email</span><strong><%= booking.customer.email %></strong></div>
+            <% if (booking.customer.phone) { %>
+              <div class="sum-row"><span>Phone</span><strong><%= booking.customer.phone %></strong></div>
+            <% } %>
+          <% } %>
+
+          <% if (canCancel) { %>
+            <hr />
+            <form action="/bookings/<%= booking._id %>/cancel" method="POST" class="form" data-confirm="Cancel this booking?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <div class="field">
+                <label for="reason">Reason <span class="muted">(optional)</span></label>
+                <input type="text" id="reason" name="reason" placeholder="Why are you cancelling?" />
+              </div>
+              <button class="btn btn-danger btn-block btn-sm" type="submit">Cancel booking</button>
+            </form>
+          <% } %>
+
+          <% if (currentUser.role === 'provider') { %>
+            <a class="btn btn-outline btn-block btn-sm" href="/provider/bookings">Back to bookings</a>
+          <% } else if (currentUser.role === 'admin') { %>
+            <a class="btn btn-outline btn-block btn-sm" href="/admin/bookings">Back to bookings</a>
+          <% } else { %>
+            <a class="btn btn-outline btn-block btn-sm" href="/customer/bookings">All my bookings</a>
+          <% } %>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+

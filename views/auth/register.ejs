@@ -1,0 +1,93 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-card__head">
+      <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'user' }) %></span>
+      <h1>Create your account</h1>
+      <p>Join as a customer or list your services as a provider.</p>
+    </div>
+
+    <% const roleDefault = (query && query.role === 'provider') ? 'provider' : 'customer'; %>
+
+    <form action="/auth/register" method="POST" class="form" novalidate data-register-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="role-toggle" role="radiogroup" aria-label="Account type">
+        <label class="role-option">
+          <input type="radio" name="role" value="customer" <%= roleDefault === 'customer' ? 'checked' : '' %> data-role-toggle />
+          <span class="role-option__box">
+            <%- include('../partials/icon', { name: 'user' }) %>
+            <strong>Customer</strong>
+            <small>Book services</small>
+          </span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="role" value="provider" <%= roleDefault === 'provider' ? 'checked' : '' %> data-role-toggle />
+          <span class="role-option__box">
+            <%- include('../partials/icon', { name: 'briefcase' }) %>
+            <strong>Provider</strong>
+            <small>Offer services</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" value="<%= form.name || '' %>" placeholder="Your full name" autocomplete="name" required />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" value="<%= form.email || '' %>" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="muted">(optional)</span></label>
+          <input type="tel" id="phone" name="phone" value="<%= form.phone || '' %>" placeholder="10-digit mobile" autocomplete="tel" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required />
+      </div>
+
+      <div data-provider-fields class="provider-fields">
+        <div class="field-row">
+          <div class="field">
+            <label for="businessName">Business name</label>
+            <input type="text" id="businessName" name="businessName" value="<%= form.businessName || '' %>" placeholder="e.g. Sharma Electricals" />
+          </div>
+          <div class="field">
+            <label for="locality">Primary locality</label>
+            <select id="locality" name="locality">
+              <option value="">Select locality</option>
+              <% localities.forEach(function (loc) { %>
+                <option value="<%= loc %>" <%= form.locality === loc ? 'selected' : '' %>><%= loc %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+        <p class="hint">Provider accounts are reviewed by an admin before listings go live.</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="/auth/login">Log in</a>
+    </p>
+  </div>
+
+  <div class="auth-aside">
+    <h2>Two ways to join ServiceHub.</h2>
+    <div class="auth-aside__block">
+      <h3><%- include('../partials/icon', { name: 'user' }) %> For customers</h3>
+      <p>Find and book reliable local professionals in your neighbourhood.</p>
+    </div>
+    <div class="auth-aside__block">
+      <h3><%- include('../partials/icon', { name: 'briefcase' }) %> For providers</h3>
+      <p>Showcase your services, set your prices and manage bookings in one place.</p>
+    </div>
+  </div>
+</section>

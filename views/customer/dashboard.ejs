@@ -1,0 +1,85 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Customer</p>
+          <h1>Hi, <%= currentUser.name.split(' ')[0] %></h1>
+          <p class="muted">Here&rsquo;s a snapshot of your service activity.</p>
+        </div>
+        <a href="/services" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'plus' }) %> New booking</a>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+          <span class="stat-card__value"><%= stats.total %></span>
+          <span class="stat-card__label">Total bookings</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'clock' }) %></span>
+          <span class="stat-card__value"><%= stats.active %></span>
+          <span class="stat-card__label">Active requests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
+          <span class="stat-card__value"><%= stats.completed %></span>
+          <span class="stat-card__label">Completed jobs</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section__head">
+          <h2 class="h-sub">Recent bookings</h2>
+          <a class="link-arrow" href="/customer/bookings">View all <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+        </div>
+
+        <% if (stats.recentBookings.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Service</th><th>Provider</th><th>Date</th><th>Price</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody>
+                <% stats.recentBookings.forEach(function (b) { %>
+                  <tr>
+                    <td data-label="Service"><strong><%= b.service ? b.service.title : 'Service' %></strong></td>
+                    <td data-label="Provider"><%= b.provider && b.provider.user ? b.provider.user.name : '—' %></td>
+                    <td data-label="Date"><%= helpers.formatDate(b.scheduledDate) %></td>
+                    <td data-label="Price"><%= formatINR(b.priceAtBooking) %></td>
+                    <td data-label="Status"><%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %></td>
+                    <td data-label="Action"><a class="btn btn-ghost btn-sm" href="/bookings/<%= b._id %>">View</a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="empty-state empty-state--sm">
+            <%- include('../partials/icon', { name: 'calendar' }) %>
+            <h3>No bookings yet</h3>
+            <p>Browse services and send your first booking request.</p>
+            <a href="/services" class="btn btn-primary btn-sm">Browse services</a>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <div class="section__head">
+          <h2 class="h-sub">Popular categories</h2>
+          <a class="link-arrow" href="/services">All <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+        </div>
+        <div class="mini-cats">
+          <% categories.forEach(function (cat) { %>
+            <a class="mini-cat" href="/services?category=<%= cat.slug %>">
+              <span class="icon-badge"><%- include('../partials/icon', { name: cat.icon || 'tools' }) %></span>
+              <%= cat.name %>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

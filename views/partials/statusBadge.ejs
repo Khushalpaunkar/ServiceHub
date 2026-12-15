@@ -1,0 +1,4 @@
+<span class="status-badge status-<%= status %>">
+  <span class="status-dot" aria-hidden="true"></span>
+  <%= (typeof statusLabels !== 'undefined' && statusLabels[status]) ? statusLabels[status] : status %>
+</span>

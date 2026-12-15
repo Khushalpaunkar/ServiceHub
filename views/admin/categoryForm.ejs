@@ -1,0 +1,45 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1><%= mode === 'create' ? 'Add category' : 'Edit category' %></h1>
+          <p class="muted">Categories group services and power search filters.</p>
+        </div>
+        <a href="/admin/categories" class="btn btn-ghost btn-sm"><%- include('../partials/icon', { name: 'arrow-left' }) %> Back</a>
+      </div>
+
+      <div class="card">
+        <form action="<%= mode === 'create' ? '/admin/categories' : '/admin/categories/' + category._id %>" method="POST" class="form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="field">
+            <label for="name">Category name</label>
+            <input type="text" id="name" name="name" value="<%= category.name || '' %>" placeholder="e.g. Electrician" required />
+          </div>
+
+          <div class="field">
+            <label for="description">Short description</label>
+            <input type="text" id="description" name="description" value="<%= category.description || '' %>" placeholder="One line shown on category cards" />
+          </div>
+
+          <div class="field">
+            <label for="icon">Icon</label>
+            <% const iconOptions = ['tools','zap','droplet','hammer','sparkles','snowflake','plug','paintbrush','wrench','laptop','book']; %>
+            <select id="icon" name="icon">
+              <% iconOptions.forEach(function (ic) { %>
+                <option value="<%= ic %>" <%= category.icon === ic ? 'selected' : '' %>><%= ic %></option>
+              <% }); %>
+            </select>
+            <p class="hint">Choose an icon that represents the category.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary"><%= mode === 'create' ? 'Add category' : 'Save changes' %></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

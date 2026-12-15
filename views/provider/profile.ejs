@@ -1,0 +1,76 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Provider</p>
+          <h1>Provider profile</h1>
+          <p class="muted">This information appears on your public profile.</p>
+        </div>
+      </div>
+
+      <% if (profile) { %>
+        <div class="callout callout--<%= profile.approvalStatus === 'approved' ? 'success' : (profile.approvalStatus === 'rejected' ? 'danger' : 'warning') %>">
+          <%- include('../partials/icon', { name: profile.approvalStatus === 'approved' ? 'check-circle' : (profile.approvalStatus === 'rejected' ? 'x-circle' : 'clock') }) %>
+          <div>
+            <strong>Approval status: <%= profile.approvalStatus.charAt(0).toUpperCase() + profile.approvalStatus.slice(1) %></strong>
+            <p>
+              <% if (profile.approvalStatus === 'approved') { %>Your profile is live and visible to customers.<% } %>
+              <% if (profile.approvalStatus === 'pending') { %>Pending admin review. You can still prepare services meanwhile.<% } %>
+              <% if (profile.approvalStatus === 'rejected') { %>Update your details and save to resubmit for review.<% } %>
+            </p>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="card">
+        <form action="/provider/profile" method="POST" class="form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="field-row">
+            <div class="field">
+              <label for="businessName">Business name</label>
+              <input type="text" id="businessName" name="businessName" value="<%= profile ? profile.businessName : currentUser.name %>" required />
+            </div>
+            <div class="field">
+              <label for="locality">Primary locality</label>
+              <select id="locality" name="locality" required>
+                <option value="">Select locality</option>
+                <% localities.forEach(function (loc) { %>
+                  <option value="<%= loc %>" <%= profile && profile.locality === loc ? 'selected' : '' %>><%= loc %></option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="experienceYears">Years of experience</label>
+            <input type="number" id="experienceYears" name="experienceYears" min="0" max="60" value="<%= profile ? profile.experienceYears : 0 %>" />
+          </div>
+
+          <div class="field">
+            <label for="bio">About your business</label>
+            <textarea id="bio" name="bio" rows="4" placeholder="Describe your services, specialties and what customers can expect."><%= profile ? profile.bio : '' %></textarea>
+          </div>
+
+          <div class="field">
+            <label>Service categories</label>
+            <div class="checkbox-grid">
+              <% categories.forEach(function (cat) { %>
+                <label class="checkbox">
+                  <input type="checkbox" name="categories" value="<%= cat._id %>" <%= selectedCategoryIds.includes(String(cat._id)) ? 'checked' : '' %> />
+                  <span><%= cat.name %></span>
+                </label>
+              <% }); %>
+            </div>
+            <p class="hint">Select the categories you offer. You can add specific services later.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

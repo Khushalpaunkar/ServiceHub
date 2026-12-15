@@ -1,0 +1,75 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1>Providers</h1>
+          <p class="muted">Approve or reject provider accounts and review profiles.</p>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <a href="/admin/providers" class="filter-tab <%= !filters.approvalStatus ? 'is-active' : '' %>">All</a>
+        <% approvalStatuses.forEach(function (s) { %>
+          <a href="/admin/providers?approvalStatus=<%= s %>" class="filter-tab <%= filters.approvalStatus === s ? 'is-active' : '' %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+        <% }); %>
+      </div>
+
+      <div class="card">
+        <% if (providers.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Business</th><th>Owner</th><th>Locality</th><th>Categories</th><th>Rating</th><th>Status</th><th class="table__actions">Action</th></tr></thead>
+              <tbody>
+                <% providers.forEach(function (p) { %>
+                  <tr>
+                    <td data-label="Business">
+                      <strong><%= p.businessName %></strong>
+                      <% if (p.isDemo) { %><span class="chip chip--demo">Demo</span><% } %>
+                    </td>
+                    <td data-label="Owner">
+                      <%= p.user ? p.user.name : '—' %>
+                      <div class="muted"><%= p.user ? p.user.email : '' %></div>
+                    </td>
+                    <td data-label="Locality"><%= p.locality %></td>
+                    <td data-label="Categories"><%= (p.categories || []).map(function (c) { return c.name; }).join(', ') || '—' %></td>
+                    <td data-label="Rating"><%- include('../partials/icon', { name: 'star' }) %> <%= p.reviewCount > 0 ? p.ratingAvg.toFixed(1) : 'New' %></td>
+                    <td data-label="Status">
+                      <span class="status-badge status-<%= p.approvalStatus === 'approved' ? 'accepted' : (p.approvalStatus === 'rejected' ? 'rejected' : 'pending') %>">
+                        <span class="status-dot"></span><%= p.approvalStatus %>
+                      </span>
+                    </td>
+                    <td data-label="Action" class="table__actions">
+                      <div class="row-actions">
+                        <% if (p.approvalStatus !== 'approved') { %>
+                          <form action="/admin/providers/<%= p._id %>/approval" method="POST" class="inline-form">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                            <input type="hidden" name="status" value="approved" />
+                            <button class="btn btn-primary btn-sm" type="submit"><%- include('../partials/icon', { name: 'check' }) %> Approve</button>
+                          </form>
+                        <% } %>
+                        <% if (p.approvalStatus !== 'rejected') { %>
+                          <form action="/admin/providers/<%= p._id %>/approval" method="POST" class="inline-form">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                            <input type="hidden" name="status" value="rejected" />
+                            <button class="btn btn-ghost btn-sm text-danger" type="submit"><%- include('../partials/icon', { name: 'x' }) %> Reject</button>
+                          </form>
+                        <% } %>
+                        <a class="btn btn-ghost btn-sm" href="/providers/<%= p._id %>"><%- include('../partials/icon', { name: 'eye' }) %> View</a>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No providers match this filter.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

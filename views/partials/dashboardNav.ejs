@@ -1,0 +1,35 @@
+<% const role = currentUser.role; %>
+<aside class="dash-nav">
+  <div class="dash-nav__user">
+    <span class="avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span>
+    <div>
+      <strong><%= currentUser.name %></strong>
+      <span class="dash-nav__role"><%= role.charAt(0).toUpperCase() + role.slice(1) %></span>
+    </div>
+  </div>
+
+  <nav class="dash-nav__links">
+    <% if (role === 'customer') { %>
+      <a href="/customer" class="dash-link <%= active === 'overview' ? 'is-active' : '' %>"><%- include('icon', { name: 'dashboard' }) %> Overview</a>
+      <a href="/customer/bookings" class="dash-link <%= active === 'bookings' ? 'is-active' : '' %>"><%- include('icon', { name: 'calendar' }) %> My bookings</a>
+      <a href="/services" class="dash-link"><%- include('icon', { name: 'search' }) %> Browse services</a>
+      <a href="/customer/profile" class="dash-link <%= active === 'profile' ? 'is-active' : '' %>"><%- include('icon', { name: 'user' }) %> Profile</a>
+    <% } else if (role === 'provider') { %>
+      <a href="/provider" class="dash-link <%= active === 'overview' ? 'is-active' : '' %>"><%- include('icon', { name: 'dashboard' }) %> Overview</a>
+      <a href="/provider/bookings" class="dash-link <%= active === 'bookings' ? 'is-active' : '' %>"><%- include('icon', { name: 'calendar' }) %> Bookings</a>
+      <a href="/provider/services" class="dash-link <%= active === 'services' ? 'is-active' : '' %>"><%- include('icon', { name: 'tools' }) %> My services</a>
+      <a href="/provider/profile" class="dash-link <%= active === 'profile' ? 'is-active' : '' %>"><%- include('icon', { name: 'briefcase' }) %> Profile</a>
+    <% } else if (role === 'admin') { %>
+      <a href="/admin" class="dash-link <%= active === 'overview' ? 'is-active' : '' %>"><%- include('icon', { name: 'dashboard' }) %> Overview</a>
+      <a href="/admin/users" class="dash-link <%= active === 'users' ? 'is-active' : '' %>"><%- include('icon', { name: 'users' }) %> Users</a>
+      <a href="/admin/providers" class="dash-link <%= active === 'providers' ? 'is-active' : '' %>"><%- include('icon', { name: 'briefcase' }) %> Providers</a>
+      <a href="/admin/categories" class="dash-link <%= active === 'categories' ? 'is-active' : '' %>"><%- include('icon', { name: 'tag' }) %> Categories</a>
+      <a href="/admin/bookings" class="dash-link <%= active === 'bookings' ? 'is-active' : '' %>"><%- include('icon', { name: 'calendar' }) %> Bookings</a>
+    <% } %>
+  </nav>
+
+  <form action="/auth/logout" method="POST" class="dash-nav__logout">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn btn-ghost btn-block btn-sm"><%- include('icon', { name: 'logout' }) %> Log out</button>
+  </form>
+</aside>

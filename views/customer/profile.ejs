@@ -1,0 +1,59 @@
+﻿<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Customer</p>
+          <h1>My profile</h1>
+          <p class="muted">Your account details on ServiceHub.</p>
+        </div>
+      </div>
+
+      <div class="card profile-card">
+        <div class="profile-card__head">
+          <span class="avatar avatar--xl"><%= user.name.charAt(0).toUpperCase() %></span>
+          <div>
+            <h2><%= user.name %></h2>
+            <p class="muted"><%= user.email %></p>
+            <span class="chip chip--role"><%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %></span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-item__label"><%- include('../partials/icon', { name: 'phone' }) %> Phone</span>
+            <strong><%= user.phone || 'Not provided' %></strong>
+          </div>
+          <div class="info-item">
+            <span class="info-item__label"><%- include('../partials/icon', { name: 'location' }) %> Locality</span>
+            <strong><%= user.locality || 'Not provided' %></strong>
+          </div>
+          <div class="info-item">
+            <span class="info-item__label"><%- include('../partials/icon', { name: 'calendar' }) %> Member since</span>
+            <strong><%= helpers.formatDate(user.createdAt) %></strong>
+          </div>
+          <div class="info-item">
+            <span class="info-item__label"><%- include('../partials/icon', { name: 'shield' }) %> Status</span>
+            <strong><%= user.isActive ? 'Active' : 'Inactive' %></strong>
+          </div>
+        </div>
+
+        <div class="profile-card__actions">
+          <a href="/customer/bookings" class="btn btn-primary btn-sm">My bookings</a>
+          <a href="/services" class="btn btn-outline btn-sm">Browse services</a>
+        </div>
+      </div>
+
+      <div class="callout callout--info">
+        <%- include('../partials/icon', { name: 'info' }) %>
+        <div>
+          <strong>Profile details</strong>
+          <p>To change account details, please contact the ServiceHub administrator.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+

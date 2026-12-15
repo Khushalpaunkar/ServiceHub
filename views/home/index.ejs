@@ -1,0 +1,173 @@
+﻿<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <span class="pill"><span class="pill__dot"></span> Nagpur&rsquo;s local services marketplace</span>
+      <h1 class="hero__title">Find trusted local pros.<br /><span class="hero__accent">Connect. Book.</span></h1>
+      <p class="hero__subtitle">
+        Electricians, plumbers, cleaners, mechanics and more - discover verified local
+        professionals, compare services and book in a few taps.
+      </p>
+
+      <form class="searchbar" action="/services" method="GET" role="search">
+        <div class="searchbar__field">
+          <%- include('../partials/icon', { name: 'search' }) %>
+          <input type="text" name="q" placeholder="What do you need help with?" aria-label="Search services" />
+        </div>
+        <div class="searchbar__divider" aria-hidden="true"></div>
+        <div class="searchbar__field searchbar__field--select">
+          <%- include('../partials/icon', { name: 'location' }) %>
+          <select name="category" aria-label="Category">
+            <option value="">All categories</option>
+            <% categories.forEach(function (cat) { %>
+              <option value="<%= cat.slug %>"><%= cat.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <button class="btn btn-primary searchbar__btn" type="submit">Search</button>
+      </form>
+
+      <div class="hero__stats">
+        <div class="hero__stat"><strong><%= providerCount %>+</strong><span>Local providers</span></div>
+        <div class="hero__stat"><strong><%= serviceCount %>+</strong><span>Services listed</span></div>
+        <div class="hero__stat"><strong><%= completedCount %></strong><span>Jobs completed</span></div>
+      </div>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="hero__card hero__card--main">
+        <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'zap' }) %></span>
+        <div>
+          <strong>Electrician booked</strong>
+          <p>Tomorrow, 10:00 AM - Dharampeth</p>
+        </div>
+        <span class="status-badge status-accepted"><span class="status-dot"></span> Accepted</span>
+      </div>
+      <div class="hero__card hero__card--float">
+        <%- include('../partials/icon', { name: 'star' }) %>
+        <span><strong>4.9</strong> rating</span>
+      </div>
+      <div class="hero__card hero__card--float2">
+        <%- include('../partials/icon', { name: 'check-circle' }) %>
+        <span>100% verified pros</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section categories-section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Categories</p>
+        <h2>Browse by service</h2>
+      </div>
+      <a href="/services" class="link-arrow">All services <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </div>
+
+    <div class="category-grid">
+      <% categories.forEach(function (cat) { %>
+        <a class="category-card" href="/services?category=<%= cat.slug %>">
+          <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: cat.icon || 'tools' }) %></span>
+          <span class="category-card__name"><%= cat.name %></span>
+          <span class="category-card__desc"><%= cat.description %></span>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Top rated</p>
+        <h2>Featured providers</h2>
+      </div>
+      <a href="/providers" class="link-arrow">All providers <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </div>
+
+    <% if (featuredProviders.length) { %>
+      <div class="card-grid card-grid--3">
+        <% featuredProviders.forEach(function (provider) { %>
+          <%- include('../partials/providerCard', { provider: provider }) %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../partials/icon', { name: 'users' }) %>
+        <h3>No providers yet</h3>
+        <p>Run <code>npm run seed</code> to load demo data, or register as a provider.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Popular now</p>
+        <h2>Services you can book</h2>
+      </div>
+      <a href="/services" class="link-arrow">View all <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </div>
+
+    <% if (featuredServices.length) { %>
+      <div class="card-grid card-grid--4">
+        <% featuredServices.forEach(function (service) { %>
+          <%- include('../partials/serviceCard', { service: service }) %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../partials/icon', { name: 'tools' }) %>
+        <h3>No services yet</h3>
+        <p>Run <code>npm run seed</code> to load demo services.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2>Getting help is simple</h2>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step__num">1</span>
+        <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'search' }) %></span>
+        <h3>Discover</h3>
+        <p>Search local services and compare providers by category, locality and price.</p>
+      </div>
+      <div class="step">
+        <span class="step__num">2</span>
+        <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+        <h3>Connect</h3>
+        <p>Pick a service, choose a time slot and send a booking request to the provider.</p>
+      </div>
+      <div class="step">
+        <span class="step__num">3</span>
+        <span class="icon-badge icon-badge--lg"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
+        <h3>Book</h3>
+        <p>Get confirmation, track status live and leave a review once the job is done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <h2>Are you a local service professional?</h2>
+        <p>Join ServiceHub, list your services and reach customers across Nagpur.</p>
+      </div>
+      <a href="/auth/register?role=provider" class="btn btn-accent">Become a provider</a>
+    </div>
+  </div>
+</section>
+

@@ -1,0 +1,74 @@
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Marketplace</p>
+    <h1>Browse services</h1>
+    <p class="page-head__sub">Compare services from approved local providers across Nagpur.</p>
+  </div>
+</section>
+
+<section class="section section--flush">
+  <div class="container">
+    <form class="filters" action="/services" method="GET">
+      <div class="filters__search">
+        <%- include('../partials/icon', { name: 'search' }) %>
+        <input type="text" name="q" value="<%= filters.q %>" placeholder="Search services…" aria-label="Search services" />
+      </div>
+
+      <div class="filters__group">
+        <label for="f-category">Category</label>
+        <select id="f-category" name="category">
+          <option value="">All categories</option>
+          <% categories.forEach(function (cat) { %>
+            <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="filters__group">
+        <label for="f-locality">Locality</label>
+        <select id="f-locality" name="locality">
+          <option value="">Anywhere in Nagpur</option>
+          <% localities.forEach(function (loc) { %>
+            <option value="<%= loc %>" <%= filters.locality === loc ? 'selected' : '' %>><%= loc %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="filters__group">
+        <label for="f-sort">Sort by</label>
+        <select id="f-sort" name="sort">
+          <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+          <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: low to high</option>
+          <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: high to low</option>
+          <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
+        </select>
+      </div>
+
+      <div class="filters__actions">
+        <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+        <a class="btn btn-ghost btn-sm" href="/services">Reset</a>
+      </div>
+    </form>
+
+    <div class="results-bar">
+      <span><strong><%= pagination.total %></strong> service<%= pagination.total === 1 ? '' : 's' %> found</span>
+      <span class="muted">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+    </div>
+
+    <% if (services.length) { %>
+      <div class="card-grid card-grid--3">
+        <% services.forEach(function (service) { %>
+          <%- include('../partials/serviceCard', { service: service }) %>
+        <% }); %>
+      </div>
+      <%- include('../partials/pagination', { pagination: pagination }) %>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../partials/icon', { name: 'search' }) %>
+        <h3>No services match your filters</h3>
+        <p>Try a different category, locality or search term.</p>
+        <a href="/services" class="btn btn-outline btn-sm">Clear filters</a>
+      </div>
+    <% } %>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1>All bookings</h1>
+          <p class="muted">Monitor every booking across the platform.</p>
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <a href="/admin/bookings" class="filter-tab <%= !selectedStatus ? 'is-active' : '' %>">All</a>
+        <% Object.keys(statusLabels).forEach(function (s) { %>
+          <a href="/admin/bookings?status=<%= s %>" class="filter-tab <%= selectedStatus === s ? 'is-active' : '' %>"><%= statusLabels[s] %></a>
+        <% }); %>
+      </div>
+
+      <div class="card">
+        <% if (bookings.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Customer</th><th>Provider</th><th>Service</th><th>Date</th><th>Price</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <% bookings.forEach(function (b) { %>
+                  <tr>
+                    <td data-label="Customer"><strong><%= b.customer ? b.customer.name : '—' %></strong></td>
+                    <td data-label="Provider"><%= b.provider && b.provider.user ? b.provider.user.name : '—' %></td>
+                    <td data-label="Service"><%= b.service ? b.service.title : '—' %></td>
+                    <td data-label="Date"><%= helpers.formatDate(b.scheduledDate) %></td>
+                    <td data-label="Price"><%= formatINR(b.priceAtBooking) %></td>
+                    <td data-label="Status"><%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %></td>
+                    <td data-label="Action"><a class="btn btn-ghost btn-sm" href="/bookings/<%= b._id %>">View</a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No bookings<%= selectedStatus ? ' with this status' : '' %>.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

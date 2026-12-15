@@ -1,0 +1,75 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1>Users</h1>
+          <p class="muted">View and manage customer and provider accounts.</p>
+        </div>
+      </div>
+
+      <form class="filters filters--inline" action="/admin/users" method="GET">
+        <div class="filters__search">
+          <%- include('../partials/icon', { name: 'search' }) %>
+          <input type="text" name="q" value="<%= filters.q %>" placeholder="Search name or email…" />
+        </div>
+        <div class="filters__group">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="">All roles</option>
+            <option value="customer" <%= filters.role === 'customer' ? 'selected' : '' %>>Customers</option>
+            <option value="provider" <%= filters.role === 'provider' ? 'selected' : '' %>>Providers</option>
+            <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admins</option>
+          </select>
+        </div>
+        <div class="filters__actions">
+          <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+          <a class="btn btn-ghost btn-sm" href="/admin/users">Reset</a>
+        </div>
+      </form>
+
+      <div class="card">
+        <% if (users.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Locality</th><th>Status</th><th>Joined</th><th class="table__actions">Action</th></tr></thead>
+              <tbody>
+                <% users.forEach(function (u) { %>
+                  <tr>
+                    <td data-label="Name"><strong><%= u.name %></strong></td>
+                    <td data-label="Email"><%= u.email %></td>
+                    <td data-label="Role"><span class="chip chip--role"><%= u.role %></span></td>
+                    <td data-label="Phone"><%= u.phone || '—' %></td>
+                    <td data-label="Locality"><%= u.locality || '—' %></td>
+                    <td data-label="Status">
+                      <span class="status-badge <%= u.isActive ? 'status-accepted' : 'status-cancelled' %>"><span class="status-dot"></span><%= u.isActive ? 'Active' : 'Inactive' %></span>
+                    </td>
+                    <td data-label="Joined"><%= helpers.formatDate(u.createdAt) %></td>
+                    <td data-label="Action" class="table__actions">
+                      <% if (String(u._id) !== String(currentUser._id)) { %>
+                        <form action="/admin/users/<%= u._id %>/toggle" method="POST" class="inline-form">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button class="btn btn-ghost btn-sm <%= u.isActive ? 'text-danger' : '' %>" type="submit">
+                            <%- include('../partials/icon', { name: u.isActive ? 'ban' : 'check' }) %>
+                            <%= u.isActive ? 'Deactivate' : 'Reactivate' %>
+                          </button>
+                        </form>
+                      <% } else { %>
+                        <span class="muted">You</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No users match your filters.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

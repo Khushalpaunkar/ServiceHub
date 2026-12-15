@@ -1,0 +1,92 @@
+<section class="section section--band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/services">Services</a>
+      <span>/</span>
+      <a href="/services?category=<%= service.category.slug %>"><%= service.category.name %></a>
+    </nav>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="card detail-card">
+          <div class="detail-card__top">
+            <span class="icon-badge icon-badge--lg">
+              <%- include('../partials/icon', { name: service.category.icon || 'tools' }) %>
+            </span>
+            <div>
+              <p class="eyebrow"><%= service.category.name %></p>
+              <h1><%= service.title %></h1>
+            </div>
+          </div>
+
+          <div class="detail-meta">
+            <span><%- include('../partials/icon', { name: 'location' }) %> <%= service.provider.locality %></span>
+            <span><%- include('../partials/icon', { name: 'clock' }) %> <%= service.durationMinutes %> minutes</span>
+            <span><%- include('../partials/icon', { name: 'tag' }) %> <%= service.priceUnit %></span>
+          </div>
+
+          <div class="detail-price">
+            <span class="detail-price__label">Starting at</span>
+            <strong><%= formatINR(service.price) %></strong>
+            <span class="muted">/ <%= service.priceUnit %></span>
+          </div>
+
+          <h2 class="h-sub">About this service</h2>
+          <p class="detail-description">
+            <%= service.description || 'This provider has not added a detailed description yet. Contact them through a booking request for more information.' %>
+          </p>
+        </div>
+
+        <div class="card detail-card">
+          <h2 class="h-sub">About the provider</h2>
+          <div class="provider-summary">
+            <span class="avatar avatar--lg"><%= service.provider.businessName.charAt(0).toUpperCase() %></span>
+            <div class="provider-summary__id">
+              <h3><a href="/providers/<%= service.provider._id %>"><%= service.provider.businessName %></a></h3>
+              <p class="muted"><%= service.provider.user.name %> &middot; <%= service.provider.locality %></p>
+              <p class="provider-summary__meta">
+                <span class="rating-pill"><%- include('../partials/icon', { name: 'star' }) %> <%= service.provider.reviewCount > 0 ? service.provider.ratingAvg.toFixed(1) : 'New' %></span>
+                <span class="muted"><%= service.provider.experienceYears %> yrs experience</span>
+                <span class="muted"><%= service.provider.reviewCount %> review<%= service.provider.reviewCount === 1 ? '' : 's' %></span>
+              </p>
+            </div>
+          </div>
+          <a href="/providers/<%= service.provider._id %>" class="btn btn-outline btn-sm">View full profile</a>
+        </div>
+
+        <% if (relatedServices.length) { %>
+          <div class="related">
+            <h2 class="h-sub">More <%= service.category.name %> services</h2>
+            <div class="card-grid card-grid--3">
+              <% relatedServices.forEach(function (rel) { %>
+                <%- include('../partials/serviceCard', { service: rel }) %>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <aside class="detail-side">
+        <div class="card booking-box">
+          <p class="booking-box__label">Book this service</p>
+          <p class="booking-box__price"><%= formatINR(service.price) %> <small>/ <%= service.priceUnit %></small></p>
+          <p class="booking-box__note">
+            <%- include('../partials/icon', { name: 'shield' }) %>
+            You won&rsquo;t be charged now. Send a request and the provider will confirm.
+          </p>
+          <a href="/bookings/new/<%= service._id %>" class="btn btn-primary btn-block">
+            <%- include('../partials/icon', { name: 'calendar' }) %>
+            Request booking
+          </a>
+          <ul class="booking-box__list">
+            <li><%- include('../partials/icon', { name: 'check' }) %> Choose your own date &amp; time</li>
+            <li><%- include('../partials/icon', { name: 'check' }) %> Provider confirms availability</li>
+            <li><%- include('../partials/icon', { name: 'check' }) %> Cancel before the job starts</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

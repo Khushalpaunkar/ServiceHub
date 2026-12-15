@@ -1,0 +1,101 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Provider</p>
+          <h1><%= profile.businessName %></h1>
+          <p class="muted">Manage your services and incoming booking requests.</p>
+        </div>
+        <a href="/provider/services/new" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'plus' }) %> Add service</a>
+      </div>
+
+      <% if (profile.approvalStatus === 'pending') { %>
+        <div class="callout callout--warning">
+          <%- include('../partials/icon', { name: 'clock' }) %>
+          <div>
+            <strong>Your provider account is pending approval.</strong>
+            <p>An admin reviews new providers before listings go live. You can still prepare your services now.</p>
+          </div>
+        </div>
+      <% } else if (profile.approvalStatus === 'rejected') { %>
+        <div class="callout callout--danger">
+          <%- include('../partials/icon', { name: 'x-circle' }) %>
+          <div>
+            <strong>Your provider account was not approved.</strong>
+            <p>Update your profile details and it will be sent for review again.</p>
+            <a href="/provider/profile" class="btn btn-outline btn-sm">Edit profile</a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="callout callout--success">
+          <%- include('../partials/icon', { name: 'check-circle' }) %>
+          <div>
+            <strong>Your provider account is approved.</strong>
+            <p>Your active services are visible to customers across Nagpur.</p>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+          <span class="stat-card__value"><%= stats.totalBookings %></span>
+          <span class="stat-card__label">Total bookings</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'clock' }) %></span>
+          <span class="stat-card__value"><%= stats.statusCounts.pending %></span>
+          <span class="stat-card__label">Pending requests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'tools' }) %></span>
+          <span class="stat-card__value"><%= stats.activeServices %></span>
+          <span class="stat-card__label">Active services</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__icon icon-badge"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
+          <span class="stat-card__value"><%= stats.statusCounts.completed %></span>
+          <span class="stat-card__label">Completed jobs</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section__head">
+          <h2 class="h-sub">Upcoming requests</h2>
+          <a class="link-arrow" href="/provider/bookings">All bookings <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+        </div>
+
+        <% if (stats.upcoming.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Customer</th><th>Service</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody>
+                <% stats.upcoming.forEach(function (b) { %>
+                  <tr>
+                    <td data-label="Customer"><strong><%= b.customer ? b.customer.name : '—' %></strong></td>
+                    <td data-label="Service"><%= b.service ? b.service.title : '—' %></td>
+                    <td data-label="Date"><%= helpers.formatDate(b.scheduledDate) %></td>
+                    <td data-label="Time"><%= helpers.formatTime(b.timeSlot.start) %></td>
+                    <td data-label="Status"><%- include('../partials/statusBadge', { status: b.status, statusLabels: statusLabels }) %></td>
+                    <td data-label="Action"><a class="btn btn-ghost btn-sm" href="/bookings/<%= b._id %>">View</a></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="empty-state empty-state--sm">
+            <%- include('../partials/icon', { name: 'calendar' }) %>
+            <h3>No upcoming requests</h3>
+            <p>New booking requests will appear here.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

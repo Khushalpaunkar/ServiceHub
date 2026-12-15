@@ -1,0 +1,47 @@
+<% if (typeof pagination !== 'undefined' && pagination.totalPages > 1) {
+  const current = pagination.page;
+  const last = pagination.totalPages;
+  const params = (typeof query !== 'undefined' && query) ? query : {};
+  function pageUrl(p) {
+    const sp = new URLSearchParams();
+    Object.keys(params).forEach(function (k) {
+      if (k !== 'page' && params[k] !== undefined && params[k] !== '') sp.set(k, params[k]);
+    });
+    sp.set('page', p);
+    return '?' + sp.toString();
+  }
+  const start = Math.max(1, current - 2);
+  const end = Math.min(last, current + 2);
+%>
+  <nav class="pagination" aria-label="Pagination">
+    <% if (current > 1) { %>
+      <a class="page-btn" href="<%= pageUrl(current - 1) %>" aria-label="Previous page"><%- include('icon', { name: 'arrow-left' }) %></a>
+    <% } else { %>
+      <span class="page-btn is-disabled"><%- include('icon', { name: 'arrow-left' }) %></span>
+    <% } %>
+
+    <% if (start > 1) { %>
+      <a class="page-btn" href="<%= pageUrl(1) %>">1</a>
+      <% if (start > 2) { %><span class="page-gap">&hellip;</span><% } %>
+    <% } %>
+
+    <% for (let p = start; p <= end; p++) { %>
+      <% if (p === current) { %>
+        <span class="page-btn is-active"><%= p %></span>
+      <% } else { %>
+        <a class="page-btn" href="<%= pageUrl(p) %>"><%= p %></a>
+      <% } %>
+    <% } %>
+
+    <% if (end < last) { %>
+      <% if (end < last - 1) { %><span class="page-gap">&hellip;</span><% } %>
+      <a class="page-btn" href="<%= pageUrl(last) %>"><%= last %></a>
+    <% } %>
+
+    <% if (current < last) { %>
+      <a class="page-btn" href="<%= pageUrl(current + 1) %>" aria-label="Next page"><%- include('icon', { name: 'arrow-right' }) %></a>
+    <% } else { %>
+      <span class="page-btn is-disabled"><%- include('icon', { name: 'arrow-right' }) %></span>
+    <% } %>
+  </nav>
+<% } %>

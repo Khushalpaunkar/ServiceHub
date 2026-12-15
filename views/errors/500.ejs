@@ -1,0 +1,11 @@
+<section class="error-shell">
+  <div class="error-card">
+    <span class="error-code">500</span>
+    <h1>Something went wrong</h1>
+    <p><%= typeof message !== 'undefined' && message ? message : 'An unexpected error occurred. Please try again.' %></p>
+    <div class="error-actions">
+      <a href="/" class="btn btn-primary">Back to home</a>
+      <a href="/services" class="btn btn-outline">Browse services</a>
+    </div>
+  </div>
+</section>

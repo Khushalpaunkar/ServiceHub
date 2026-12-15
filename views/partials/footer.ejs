@@ -1,0 +1,38 @@
+﻿<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a class="brand" href="/">
+        <span class="brand__mark"><%- include('icon', { name: 'tools' }) %></span>
+        <span class="brand__text">Service<span>Hub</span></span>
+      </a>
+      <p class="footer__tagline">Find. Connect. Book. Reliable local professionals across Nagpur.</p>
+    </div>
+
+    <div class="footer__cols">
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="/services">Browse services</a>
+        <a href="/providers">Find providers</a>
+        <a href="/auth/register">Become a provider</a>
+      </div>
+      <div class="footer__col">
+        <h4>Account</h4>
+        <a href="/auth/login">Log in</a>
+        <a href="/auth/register">Create account</a>
+        <a href="/dashboard">Dashboard</a>
+      </div>
+      <div class="footer__col">
+        <h4>Serving</h4>
+        <span>Nagpur, Maharashtra</span>
+        <span>Mon-Sat, 9am-8pm</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <div class="container footer__bottom-inner">
+      <span>&copy; <%= year %> ServiceHub. All rights reserved.</span>
+      <span class="footer__demo">Demo project â€” provider records are sample data for demonstration.</span>
+    </div>
+  </div>
+</footer>
+

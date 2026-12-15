@@ -1,0 +1,61 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Administrator</p>
+          <h1>Categories</h1>
+          <p class="muted">Manage the service categories shown across the marketplace.</p>
+        </div>
+        <a href="/admin/categories/new" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'plus' }) %> Add category</a>
+      </div>
+
+      <div class="card">
+        <% if (categories.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Category</th><th>Slug</th><th>Providers</th><th>Status</th><th class="table__actions">Actions</th></tr></thead>
+              <tbody>
+                <% categories.forEach(function (cat) { %>
+                  <tr>
+                    <td data-label="Category">
+                      <div class="cell-with-icon">
+                        <span class="icon-badge"><%- include('../partials/icon', { name: cat.icon || 'tools' }) %></span>
+                        <div>
+                          <strong><%= cat.name %></strong>
+                          <div class="muted"><%= cat.description || '—' %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Slug"><code><%= cat.slug %></code></td>
+                    <td data-label="Providers"><%= countMap[String(cat._id)] || 0 %></td>
+                    <td data-label="Status">
+                      <span class="status-badge <%= cat.isActive ? 'status-accepted' : 'status-cancelled' %>"><span class="status-dot"></span><%= cat.isActive ? 'Active' : 'Hidden' %></span>
+                    </td>
+                    <td data-label="Actions" class="table__actions">
+                      <div class="row-actions">
+                        <a class="btn btn-ghost btn-sm" href="/admin/categories/<%= cat._id %>/edit"><%- include('../partials/icon', { name: 'edit' }) %> Edit</a>
+                        <form action="/admin/categories/<%= cat._id %>/toggle" method="POST" class="inline-form">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button class="btn btn-ghost btn-sm" type="submit"><%- include('../partials/icon', { name: cat.isActive ? 'ban' : 'check' }) %> <%= cat.isActive ? 'Hide' : 'Show' %></button>
+                        </form>
+                        <form action="/admin/categories/<%= cat._id %>/delete" method="POST" class="inline-form" data-confirm="Delete this category? Services using it may become unlinked.">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button class="btn btn-ghost btn-sm text-danger" type="submit"><%- include('../partials/icon', { name: 'trash' }) %> Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No categories yet.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

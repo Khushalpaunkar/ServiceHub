@@ -1,0 +1,43 @@
+<header class="navbar">
+  <div class="container navbar__inner">
+    <a class="brand" href="/" aria-label="ServiceHub home">
+      <span class="brand__mark">
+        <%- include('icon', { name: 'tools' }) %>
+      </span>
+      <span class="brand__text">Service<span>Hub</span></span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>
+      <%- include('icon', { name: 'menu' }) %>
+    </button>
+
+    <nav class="nav-links" data-nav-menu>
+      <a href="/" class="nav-link <%= currentPath === '/' ? 'is-active' : '' %>">Home</a>
+      <a href="/services" class="nav-link <%= currentPath.startsWith('/services') ? 'is-active' : '' %>">Services</a>
+      <a href="/providers" class="nav-link <%= currentPath.startsWith('/providers') ? 'is-active' : '' %>">Providers</a>
+
+      <div class="nav-actions">
+        <% if (currentUser) { %>
+          <a href="/dashboard" class="nav-link nav-link--dashboard">
+            <%- include('icon', { name: 'dashboard' }) %>
+            Dashboard
+          </a>
+          <span class="nav-user" title="<%= currentUser.email %>">
+            <span class="nav-user__avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span>
+            <span class="nav-user__name"><%= currentUser.name.split(' ')[0] %></span>
+          </span>
+          <form action="/auth/logout" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="btn btn-ghost btn-sm" type="submit">
+              <%- include('icon', { name: 'logout' }) %>
+              Logout
+            </button>
+          </form>
+        <% } else { %>
+          <a href="/auth/login" class="btn btn-ghost btn-sm">Log in</a>
+          <a href="/auth/register" class="btn btn-primary btn-sm">Get started</a>
+        <% } %>
+      </div>
+    </nav>
+  </div>
+</header>

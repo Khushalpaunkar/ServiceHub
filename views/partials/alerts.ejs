@@ -1,0 +1,14 @@
+<% const allMessages = (typeof messages !== 'undefined' && messages) ? messages : {}; %>
+<% ['success', 'error', 'info', 'warning'].forEach(function (type) { %>
+  <% if (allMessages[type] && allMessages[type].length) { %>
+    <div class="alert alert--<%= type %>" role="alert">
+      <%- include('icon', { name: type === 'success' ? 'check-circle' : (type === 'error' ? 'x-circle' : (type === 'warning' ? 'alert' : 'info')) }) %>
+      <div class="alert__body">
+        <% allMessages[type].forEach(function (msg) { %>
+          <p><%= msg %></p>
+        <% }); %>
+      </div>
+      <button class="alert__close" type="button" aria-label="Dismiss" data-dismiss>&times;</button>
+    </div>
+  <% } %>
+<% }); %>

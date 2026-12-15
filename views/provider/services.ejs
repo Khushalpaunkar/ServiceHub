@@ -1,0 +1,75 @@
+<section class="section dashboard-section">
+  <div class="container dash-layout">
+    <%- include('../partials/dashboardNav', { active: active }) %>
+
+    <div class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <p class="eyebrow">Provider</p>
+          <h1>My services</h1>
+          <p class="muted">Manage what you offer, your pricing and availability.</p>
+        </div>
+        <a href="/provider/services/new" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'plus' }) %> Add service</a>
+      </div>
+
+      <% if (profile.approvalStatus !== 'approved') { %>
+        <div class="callout callout--warning">
+          <%- include('../partials/icon', { name: 'clock' }) %>
+          <div>
+            <strong>Listings go live after approval.</strong>
+            <p>You can add services now — they become visible once an admin approves your provider account.</p>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="card">
+        <% if (services.length) { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Service</th><th>Category</th><th>Price</th><th>Status</th><th class="table__actions">Actions</th></tr>
+              </thead>
+              <tbody>
+                <% services.forEach(function (svc) { %>
+                  <tr>
+                    <td data-label="Service">
+                      <strong><%= svc.title %></strong>
+                      <div class="muted"><%- include('../partials/icon', { name: 'clock' }) %> <%= svc.durationMinutes %> min</div>
+                    </td>
+                    <td data-label="Category"><%= svc.category ? svc.category.name : '—' %></td>
+                    <td data-label="Price"><%= formatINR(svc.price) %> <span class="muted">/ <%= svc.priceUnit %></span></td>
+                    <td data-label="Status">
+                      <span class="status-badge <%= svc.isActive ? 'status-accepted' : 'status-cancelled' %>">
+                        <span class="status-dot"></span><%= svc.isActive ? 'Live' : 'Paused' %>
+                      </span>
+                    </td>
+                    <td data-label="Actions" class="table__actions">
+                      <div class="row-actions">
+                        <a class="btn btn-ghost btn-sm" href="/provider/services/<%= svc._id %>/edit"><%- include('../partials/icon', { name: 'edit' }) %> Edit</a>
+                        <form action="/provider/services/<%= svc._id %>/toggle" method="POST" class="inline-form">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button class="btn btn-ghost btn-sm" type="submit"><%- include('../partials/icon', { name: svc.isActive ? 'ban' : 'check' }) %> <%= svc.isActive ? 'Pause' : 'Activate' %></button>
+                        </form>
+                        <form action="/provider/services/<%= svc._id %>/delete" method="POST" class="inline-form" data-confirm="Delete this service?">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button class="btn btn-ghost btn-sm text-danger" type="submit"><%- include('../partials/icon', { name: 'trash' }) %> Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <%- include('../partials/icon', { name: 'tools' }) %>
+            <h3>No services yet</h3>
+            <p>Add your first service to start receiving booking requests.</p>
+            <a href="/provider/services/new" class="btn btn-primary btn-sm">Add service</a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

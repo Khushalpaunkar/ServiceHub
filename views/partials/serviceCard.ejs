@@ -1,0 +1,25 @@
+<article class="card service-card">
+  <div class="service-card__head">
+    <span class="icon-badge">
+      <%- include('icon', { name: service.category && service.category.icon ? service.category.icon : 'tools' }) %>
+    </span>
+    <span class="price-tag">
+      <%= formatINR(service.price) %>
+      <small>/ <%= service.priceUnit %></small>
+    </span>
+  </div>
+  <p class="eyebrow"><%= service.category ? service.category.name : 'Service' %></p>
+  <h3 class="service-card__title">
+    <a href="/services/<%= service._id %>"><%= service.title %></a>
+  </h3>
+  <% if (service.provider && service.provider.user) { %>
+    <p class="service-card__provider">by <%= service.provider.user.name %></p>
+  <% } %>
+  <div class="service-card__meta">
+    <% if (service.provider) { %>
+      <span><%- include('icon', { name: 'location' }) %> <%= service.provider.locality %></span>
+    <% } %>
+    <span><%- include('icon', { name: 'clock' }) %> <%= service.durationMinutes %> min</span>
+  </div>
+  <a href="/services/<%= service._id %>" class="btn btn-primary btn-block btn-sm">View &amp; book</a>
+</article>
